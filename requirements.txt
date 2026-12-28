@@ -1,0 +1,44 @@
+# PTUT Guard AI - Runtime dependencies
+# Python 3.10+ recommended; CUDA 12.x toolkit for onnxruntime-gpu
+
+# --- Core web / API ---
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+websockets>=12.0
+pydantic>=2.7.0
+python-multipart>=0.0.9
+
+# --- Database ---
+SQLAlchemy>=2.0.30
+aiosqlite>=0.20.0
+
+# --- Camera ingestion ---
+opencv-python>=4.10.0.84
+numpy>=1.26.4
+onvif-zeep>=0.2.12
+wsdiscovery>=1.0.4
+
+# --- Stage 1: YOLO detection + tracking ---
+ultralytics>=8.2.0
+torch>=2.3.0
+torchvision>=0.18.0
+onnxruntime-gpu>=1.18.0
+
+# --- Trackers ---
+lap>=0.4.0
+filterpy>=1.4.5
+
+# --- Stage 2: SmolVLM ---
+transformers>=4.44.0
+accelerate>=0.33.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+safetensors>=0.4.0
+pillow>=10.3.0
+bitsandbytes>=0.43.0 ; platform_system == "Windows"
+
+# --- Desktop window ---
+pywebview>=5.1
+
+# --- Packaging ---
+pyinstaller>=6.8.0

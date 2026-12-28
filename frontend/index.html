@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTUT Guard AI — Campus AI Surveillance</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Header Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <h1>PTUT Guard <span class="accent">AI</span></h1>
+      <span id="conn-badge" class="badge badge-offline">disconnected</span>
+    </div>
+
+    <!-- Verification Dual-Backend Toggle (The Funding Comparison) -->
+    <div class="backend-switch-wrap">
+      <span class="switch-label">Verification:</span>
+      <div class="btn-group" role="group">
+        <button id="btn-backend-local" class="btn btn-switch active" title="Run SmolVLM on Laptop CPU">Local CPU</button>
+        <button id="btn-backend-cloud" class="btn btn-switch" title="Run SmolVLM on Modal T4 GPU">Cloud GPU (Modal T4)</button>
+      </div>
+      <button id="btn-open-modal-config" class="btn btn-icon" title="Configure Modal Cloud Endpoint">⚙</button>
+      <span id="cloud-status-dot" class="status-dot dot-idle" title="Cloud GPU Reachability"></span>
+    </div>
+
+    <!-- Running Stats Counters (Scenario 4 Proof) -->
+    <div class="stats-bar">
+      <div class="stat-pill"><span class="stat-num" id="stat-candidates">0</span> <span class="stat-lbl">Candidates</span></div>
+      <div class="stat-pill stat-confirmed"><span class="stat-num" id="stat-confirmed">0</span> <span class="stat-lbl">Confirmed</span></div>
+      <div class="stat-pill stat-dismissed"><span class="stat-num" id="stat-dismissed">0</span> <span class="stat-lbl">Dismissed</span></div>
+    </div>
+
+    <!-- Topbar Actions -->
+    <div class="topbar-actions">
+      <button id="btn-sound" class="btn btn-icon" title="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- Main Grid + Panels -->
+  <main class="layout">
+    <!-- Live Dual Video Grid Section -->
+    <section id="grid-section" class="grid-wrap">
+      <div class="section-head">
+        <div class="head-left">
+          <h2>Simultaneous Multi-Scenario AI Monitors</h2>
+          <span id="occupancy-summary" class="badge badge-occupancy">0 people detected</span>
+        </div>
+        <div id="verifying-indicator" class="verifying-badge hidden">
+          <span class="spinner-dot"></span> Stage 2 AI Verifying Candidate…
+        </div>
+      </div>
+
+      <!-- Dual Dedicated Monitor Screens -->
+      <div class="dual-monitor-grid">
+        <!-- Screen 1: Restricted Zone & Loitering Perimeter -->
+        <div class="cam-tile monitor-tile monitor-intrusion" id="tile-monitor-intrusion">
+          <div class="cam-head">
+            <span class="cam-name"><span class="monitor-tag tag-cyan">MONITOR 1</span> Restricted Area & Loitering Perimeter</span>
+            <span class="cam-count" id="count-screen-1">— people</span>
+          </div>
+          <div class="cam-video">
+            <canvas id="canvas-screen-1" width="640" height="360"></canvas>
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-corner bottom-left"></div>
+            <div class="hud-corner bottom-right"></div>
+            <div class="tile-overlay-stats" id="stats-screen-1"></div>
+          </div>
+          <div class="tile-footer">
+            <span class="footer-label">Active Scenarios:</span> <strong>Scenario 1 (Restricted Intrusion)</strong> & <strong>Scenario 3 (8.0s Loitering Dwell)</strong>
+          </div>
+        </div>
+
+        <!-- Screen 2: Asset Protection & Anti-Theft Watch -->
+        <div class="cam-tile monitor-tile monitor-asset" id="tile-monitor-asset">
+          <div class="cam-head">
+            <span class="cam-name"><span class="monitor-tag tag-gold">MONITOR 2</span> Asset Protection & Anti-Theft Watch</span>
+            <span class="cam-count" id="count-screen-2">0 assets watched</span>
+          </div>
+          <div class="cam-video">
+            <canvas id="canvas-screen-2" width="640" height="360"></canvas>
+            <div class="hud-corner top-left gold"></div>
+            <div class="hud-corner top-right gold"></div>
+            <div class="hud-corner bottom-left gold"></div>
+            <div class="hud-corner bottom-right gold"></div>
+            <div class="tile-overlay-stats" id="stats-screen-2"></div>
+          </div>
+          <div class="tile-footer">
+            <span class="footer-label">Active Scenario:</span> <strong>Scenario 2 (Laptop, Mobile Phone, Bottle, Backpack Theft)</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side Panel with Tabs (Alerts & Dismissals) -->
+    <aside id="alert-panel" class="panel">
+      <div class="panel-tabs">
+        <button id="tab-alerts" class="tab-btn active">
+          Confirmed Alerts <span id="alert-count" class="pill">0</span>
+        </button>
+        <button id="tab-dismissals" class="tab-btn">
+          Reviewed & Dismissed <span id="dismissed-count" class="pill pill-green">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Confirmed Alerts -->
+      <div id="view-alerts" class="tab-view">
+        <div id="alert-list" class="alert-list"></div>
+      </div>
+
+      <!-- Tab 2: Reviewed & Dismissed (Scenario 4 False-Alarm Suppression) -->
+      <div id="view-dismissals" class="tab-view hidden">
+        <div class="dismissed-note">
+          <p>Stage 1 candidates filtered out by Stage 2 verification (false-alarm suppression):</p>
+        </div>
+        <div id="dismissed-list" class="alert-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal Cloud GPU Setup Dialog -->
+  <div id="modal-config-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Modal Cloud GPU Configuration (T4 Acceleration)</h2>
+        <button id="modal-config-close" class="btn btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="modal-url-input">Modal Endpoint URL:</label>
+          <input id="modal-url-input" type="text" class="input-text" placeholder="https://<username>--ptut-guard-vlm-smolvlmservice-verify.modal.run" />
+          <span class="help-text">Deploy with: <code>modal deploy cloud/modal_vlm_service.py</code> then paste the generated URL here.</span>
+        </div>
+        <div class="form-group">
+          <label>Deployment Status:</label>
+          <div id="modal-status-text" class="help-text muted">Local CPU mode active. Configure Modal URL to enable 1.1s T4 GPU verification.</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-modal-test" class="btn btn-secondary">Test Connection Ping</button>
+        <button id="btn-modal-save" class="btn btn-primary">Save & Enable Cloud GPU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-zone" class="toast-zone"></div>
+
+  <audio id="alert-sound" src="/static/alert.wav" preload="none"></audio>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
